@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icon đơn sắc (Android 13+ "Themed icons"): chỉ viền, lưới và 5 chữ số, không có mảng tô -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Thu nhỏ 80% quanh tâm để cả 4 góc bàn cờ nằm trong vùng an toàn khi icon bị bo tròn -->
+    <group android:pivotX="54" android:pivotY="54" android:scaleX="0.8" android:scaleY="0.8">
+
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="2"
+        android:pathData="M30,26h48a4,4 0 0,1 4,4v48a4,4 0 0,1 -4,4h-48a4,4 0 0,1 -4,-4v-48a4,4 0 0,1 4,-4z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#99000000"
+        android:strokeWidth="1"
+        android:pathData="M45,26v56 M63,26v56 M26,45h56 M26,63h56" />
+    <!-- Ô giữa đánh dấu bằng khung nhỏ -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="1.4"
+        android:pathData="M47.5,47.5h13v13h-13z" />
+
+    <group android:translateX="33" android:translateY="31">
+        <path android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeWidth="1.7"
+            android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M5.5,0.2 L1.1,0.2 L0.7,4.4 C2,3.6 6,3.4 6,6.8 C6,10.3 1.8,10.6 0.3,9.2" />
+    </group>
+    <group android:translateX="69" android:translateY="31">
+        <path android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeWidth="1.7"
+            android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M3,0.2 C5.6,0.2 5.6,4.6 3,4.6 C0.4,4.6 0.4,0.2 3,0.2 Z M3,4.6 C6.2,4.6 6.2,9.9 3,9.9 C-0.2,9.9 -0.2,4.6 3,4.6 Z" />
+    </group>
+    <group android:translateX="51" android:translateY="49">
+        <path android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeWidth="1.9"
+            android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M0.3,0.3 L5.8,0.3 L2.3,9.8" />
+    </group>
+    <group android:translateX="33" android:translateY="67">
+        <path android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeWidth="1.7"
+            android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M0.5,2.5 C0.5,0.3 5.9,0 5.8,2.8 C5.7,5 0.6,7.2 0.3,9.8 L6,9.8" />
+    </group>
+    <group android:translateX="69" android:translateY="67">
+        <path android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeWidth="1.7"
+            android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M5.6,3.1 C5.6,6 0.4,6 0.4,3.1 C0.4,0.2 5.6,0.2 5.6,3.1 L5.6,5 C5.6,8.6 3.6,9.9 1,9.9" />
+    </group>
+    </group>
+</vector>
