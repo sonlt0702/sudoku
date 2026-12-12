@@ -1,1 +1,4 @@
 /build
+# Output của Build > Generate Signed Bundle/APK
+/debug
+/release
