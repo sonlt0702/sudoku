@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -361,8 +362,20 @@ private fun Notes(mask: Int, size: Dp, theme: BoardTheme, highlight: Int, elimin
             Row(Modifier.weight(1f).fillMaxWidth()) {
                 for (c in 0 until 3) {
                     val v = r * 3 + c + 1
-                    Box(Modifier.weight(1f).fillMaxSize(), contentAlignment = Alignment.Center) {
-                        val bit = 1 shl v
+                    val bit = 1 shl v
+                    // Số bút chì trùng số đang chọn: tô nền đặc cho dễ thấy (chỉ đổi màu chữ thì số nhỏ khó nhìn)
+                    val isMarked = mask and bit != 0 && v == highlight && eliminated and bit == 0
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .fillMaxSize()
+                            .padding(1.dp)
+                            .then(
+                                if (isMarked) Modifier.clip(RoundedCornerShape(3.dp)).background(Color(theme.input))
+                                else Modifier
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
                         if (mask and bit != 0) {
                             val isEliminated = eliminated and bit != 0
                             val isStrong = v == highlight || emphasis and bit != 0
@@ -374,6 +387,7 @@ private fun Notes(mask: Int, size: Dp, theme: BoardTheme, highlight: Int, elimin
                                 fontWeight = if (isEliminated || isStrong) FontWeight.Black else FontWeight.Normal,
                                 color = when {
                                     isEliminated -> WrongColor
+                                    isMarked -> Color.White
                                     isStrong -> Color(theme.input)
                                     else -> Color(theme.given).copy(alpha = 0.65f)
                                 }

@@ -23,6 +23,7 @@ import com.lts.puzzlegaming.sudoku.data.model.Settings
 import com.lts.puzzlegaming.sudoku.logic.CustomCheck
 import com.lts.puzzlegaming.sudoku.logic.SudokuEngine
 import com.lts.puzzlegaming.sudoku.util.AdManager
+import com.lts.puzzlegaming.sudoku.util.Leaderboard
 import com.lts.puzzlegaming.sudoku.util.SoundManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -106,6 +107,14 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         }
         refreshHome()
         startTimer()
+        Leaderboard.init(application)
+        syncLeaderboard() // Gửi bù kỷ lục đạt được lúc offline / trước khi có bảng xếp hạng
+    }
+
+    // Đẩy kỷ lục trên máy lên bảng xếp hạng thế giới (chạy nền, lỗi mạng thì để lần sau)
+    private fun syncLeaderboard() {
+        if (!Leaderboard.enabled) return
+        viewModelScope.launch { runCatching { Leaderboard.syncLocalBests(repo) } }
     }
 
     private fun refreshHome() {
@@ -250,6 +259,11 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     fun closeStrategies() {
         _uiState.value = _uiState.value.copy(currentScreen = Screen.HOME)
+    }
+
+    // Bảng xếp hạng thế giới: cũng chỉ đổi màn hình như Học chiến lược
+    fun openLeaderboard() {
+        _uiState.value = _uiState.value.copy(currentScreen = Screen.LEADERBOARD)
     }
 
     fun resumeGame() {
@@ -771,6 +785,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             bestScore = maxOf(finished.bestScore, finished.score)
         )
 
+        if (record.newBestScore || record.newBestTime || s.mode == GameMode.DAILY) syncLeaderboard()
         undoStack.clear()
         repo.clearSavedGame()
         ads.onGameFinished()

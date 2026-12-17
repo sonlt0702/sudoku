@@ -21,7 +21,7 @@ enum class Difficulty(
 
 enum class GameMode { CLASSIC, DAILY, CUSTOM, TUTORIAL }
 
-enum class Screen { HOME, GAME, STRATEGY }
+enum class Screen { HOME, GAME, STRATEGY, LEADERBOARD }
 
 object GameRules {
     const val MAX_MISTAKES = 3

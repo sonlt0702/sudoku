@@ -647,4 +647,34 @@ class Dictionary(private val vi: Boolean) {
     val bestScore = t("Điểm cao nhất", "Best score")
     val newBestScore = t("KỶ LỤC ĐIỂM MỚI!", "NEW HIGH SCORE!")
     val timeBonus = t("Thưởng thời gian", "Time bonus")
+
+    // ---------------- Bảng xếp hạng thế giới ----------------
+    val leaderboardTitle = t("Bảng xếp hạng", "Leaderboard")
+    val leaderboardDesc = t("So tài với người chơi toàn thế giới", "Compete with players worldwide")
+    val todayTab = t("Hôm nay", "Today")
+    val yourName = t("Tên của bạn", "Your name")
+    val rename = t("Đổi tên", "Rename")
+    val save = t("Lưu", "Save")
+    val cancel = t("Hủy", "Cancel")
+    val retry = t("Thử lại", "Retry")
+    val you = t("Bạn", "You")
+    fun yourRank(rank: Long) = t("Hạng của bạn: #$rank", "Your rank: #$rank")
+    val notRankedClassic = t("Thắng một ván độ khó này để có tên trên bảng", "Win a game at this level to get on the board")
+    val notRankedDaily = t("Giải Thử thách ngày hôm nay để có tên trên bảng", "Solve today's challenge to get on the board")
+    val boardEmpty = t("Chưa có ai trên bảng. Hãy là người đầu tiên!", "No one here yet. Be the first!")
+    val boardOffline = t("Không tải được bảng xếp hạng. Kiểm tra kết nối mạng.", "Couldn't load the leaderboard. Check your connection.")
+    val boardDisabled = t("Bảng xếp hạng chưa sẵn sàng trong phiên bản này.", "The leaderboard isn't available in this version.")
+    // Cập nhật trong app
+    val updateAvailable = t("Có bản mới!", "New version!")
+    val updateAvailableDesc = t("Tải ngầm, vẫn chơi được", "Keep playing while it downloads")
+    fun updateDownloading(percent: Int) = t("Đang tải… $percent%", "Downloading… $percent%")
+    val updateReady = t("Đã tải xong", "Update ready")
+    val updateReadyDesc = t("Ván đang chơi được giữ nguyên", "Your game is saved")
+    val update = t("Cập nhật", "Update")
+    val restart = t("Khởi động lại", "Restart")
+    val later = t("Để sau", "Later")
+    val boardNote = t(
+        "Chỉ tính ván chơi đề của app. Đề tự nhập, đề quét và hướng dẫn không được tính.",
+        "Only the app's own puzzles count. Custom, scanned and tutorial games don't."
+    )
 }

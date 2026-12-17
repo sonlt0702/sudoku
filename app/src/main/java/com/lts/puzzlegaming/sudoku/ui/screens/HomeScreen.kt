@@ -74,7 +74,9 @@ import com.lts.puzzlegaming.sudoku.data.model.formatTime
 import com.lts.puzzlegaming.sudoku.ui.components.AdBanner
 import com.lts.puzzlegaming.sudoku.ui.viewmodel.GameViewModel
 import com.lts.puzzlegaming.sudoku.ui.viewmodel.HomeInfo
+import com.lts.puzzlegaming.sudoku.util.AppUpdater
 import com.lts.puzzlegaming.sudoku.util.Dictionary
+import com.lts.puzzlegaming.sudoku.util.UpdateState
 import java.util.Calendar
 
 private val Surface = Color.White.copy(alpha = 0.06f)
@@ -145,6 +147,8 @@ fun HomeScreen(viewModel: GameViewModel, settings: Settings) {
                 TutorialTile(dict) { viewModel.startTutorial() }
                 Spacer(Modifier.height(12.dp))
                 StrategyTile(dict) { viewModel.openStrategies() }
+                Spacer(Modifier.height(12.dp))
+                LeaderboardTile(dict) { viewModel.openLeaderboard() }
 
                 Spacer(Modifier.height(24.dp))
                 SectionTitle(dict.missionsTitle)
@@ -152,6 +156,8 @@ fun HomeScreen(viewModel: GameViewModel, settings: Settings) {
                 Spacer(Modifier.height(16.dp))
             }
         }
+        // Có bản mới trên Play: thẻ cố định ngay trên banner, không bị cuộn mất
+        UpdateCard(AppUpdater.state, dict)
         // Banner chỉ đặt ở màn hình chính, không chiếm chỗ bàn chơi
         AdBanner()
     }
@@ -607,6 +613,98 @@ private fun StrategyTile(dict: Dictionary, onClick: () -> Unit) {
         }
         Text("›", color = Color.White.copy(alpha = 0.7f), fontSize = 28.sp, fontWeight = FontWeight.Light)
     }
+}
+
+@Composable
+private fun LeaderboardTile(dict: Dictionary, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .padding(horizontal = 20.dp)
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(22.dp))
+            .background(Brush.linearGradient(listOf(Color(0xFFFFC94D).copy(alpha = 0.22f), Color(0xFF26C6DA).copy(alpha = 0.12f))))
+            .border(1.dp, Color(0xFFFFC94D).copy(alpha = 0.45f), RoundedCornerShape(22.dp))
+            .clickable(onClick = onClick)
+            .padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(52.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(Brush.linearGradient(listOf(Color(0xFFFFC94D), Color(0xFFE8890C)))),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("🌍", fontSize = 26.sp)
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(dict.leaderboardTitle, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text(dict.leaderboardDesc, color = Muted, fontSize = 12.sp)
+        }
+        Text("›", color = Color.White.copy(alpha = 0.7f), fontSize = 28.sp, fontWeight = FontWeight.Light)
+    }
+}
+
+// ---------------- Cập nhật trong app ----------------
+
+@Composable
+private fun UpdateCard(state: UpdateState, dict: Dictionary) {
+    if (state == UpdateState.None) return
+    val accent = Color(0xFF4CAF50)
+    Row(
+        modifier = Modifier
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(Color(0xFF1E3A2B))
+            .border(1.dp, accent.copy(alpha = 0.6f), RoundedCornerShape(18.dp))
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(if (state == UpdateState.Ready) "✅" else "🚀", fontSize = 24.sp)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                when (state) {
+                    UpdateState.Ready -> dict.updateReady
+                    is UpdateState.Downloading -> dict.updateDownloading(state.percent)
+                    else -> dict.updateAvailable
+                },
+                color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold
+            )
+            Text(
+                if (state == UpdateState.Ready) dict.updateReadyDesc else dict.updateAvailableDesc,
+                color = Muted, fontSize = 12.sp
+            )
+        }
+        when (state) {
+            UpdateState.Available -> {
+                Text(
+                    dict.later, color = Muted, fontSize = 13.sp,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(10.dp))
+                        .clickable { AppUpdater.dismiss() }
+                        .padding(horizontal = 8.dp, vertical = 8.dp)
+                )
+                UpdateButton(dict.update, accent) { AppUpdater.start() }
+            }
+            UpdateState.Ready -> UpdateButton(dict.restart, accent) { AppUpdater.install() }
+            else -> {}
+        }
+    }
+}
+
+@Composable
+private fun UpdateButton(label: String, color: Color, onClick: () -> Unit) {
+    Text(
+        label, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+        modifier = Modifier
+            .clip(RoundedCornerShape(12.dp))
+            .background(color)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 9.dp)
+    )
 }
 
 // ---------------- Nhiệm vụ ----------------

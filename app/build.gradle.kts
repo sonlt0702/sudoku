@@ -18,8 +18,8 @@ android {
         applicationId = "com.lts.puzzlegaming.sudoku"
         minSdk = 24
         targetSdk = 36
-        versionCode = 11
-        versionName = "1.0.2"
+        versionCode = 13
+        versionName = "1.0.4"
     }
 
     signingConfigs {
@@ -70,6 +70,12 @@ dependencies {
     implementation(libs.bundles.camerax)
     implementation(libs.mlkit.text.recognition)
     implementation(libs.androidx.exifinterface) // Xoay ảnh thư viện đúng chiều
+
+    // Bảng xếp hạng thế giới: đăng nhập ẩn danh + Firestore (gói miễn phí Spark, không cần server)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
+    implementation(libs.play.app.update.ktx) // Báo có bản mới trên Play ngay trong app
 
     testImplementation(libs.junit)
 }
