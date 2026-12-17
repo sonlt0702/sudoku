@@ -419,8 +419,12 @@ class Dictionary(private val vi: Boolean) {
             "Turn on Notes to pencil in possible numbers. ⚡ Auto notes fills in every option for you."
         )),
         Triple("❌", t("Lỗi", "Mistakes"), t(
-            "Số điền sai hiện màu đỏ và bị tính 1 lỗi. Sai ${GameRules.MAX_MISTAKES} lần là thua ván.",
-            "A wrong number turns red and counts as a mistake. ${GameRules.MAX_MISTAKES} mistakes and the game is over."
+            "Số điền sai hiện màu đỏ và bị tính 1 lỗi. Sai ${GameRules.MAX_MISTAKES} lần là thua ván. " +
+                "Thắng mà không sai lần nào được thưởng ${GameRules.mistakeBonus(0)} điểm, " +
+                "sai 1 lần ${GameRules.mistakeBonus(1)}, sai 2 lần ${GameRules.mistakeBonus(2)}.",
+            "A wrong number turns red and counts as a mistake. ${GameRules.MAX_MISTAKES} mistakes and the game is over. " +
+                "Win with no mistakes for a ${GameRules.mistakeBonus(0)} bonus, " +
+                "${GameRules.mistakeBonus(1)} with 1 mistake, ${GameRules.mistakeBonus(2)} with 2."
         )),
         Triple("💡", t("Gợi ý", "Hints"), t(
             "Bí thì bấm Gợi ý: game chỉ ra kỹ thuật và ô cần nhìn, rồi giải thích vì sao.",
@@ -636,6 +640,11 @@ class Dictionary(private val vi: Boolean) {
     val secondChance = t("📺  Cơ hội thứ hai", "📺  Second chance")
     val playAgain = t("Ván mới", "New game")
     val home = t("Trang chủ", "Home")
-    val noMistakeBonus = t("Không sai lần nào", "No mistakes")
+    // Dòng thưởng theo số lượt sai còn lại (0 lỗi = không sai lần nào)
+    fun mistakeBonus(mistakes: Int) =
+        if (mistakes == 0) t("Không sai lần nào", "No mistakes")
+        else t("Chỉ sai $mistakes lần", "Only $mistakes mistake" + if (mistakes > 1) "s" else "")
+    val bestScore = t("Điểm cao nhất", "Best score")
+    val newBestScore = t("KỶ LỤC ĐIỂM MỚI!", "NEW HIGH SCORE!")
     val timeBonus = t("Thưởng thời gian", "Time bonus")
 }

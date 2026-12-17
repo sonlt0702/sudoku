@@ -65,26 +65,31 @@ class ProgressRepository(context: Context) {
     fun bestFor(state: GameState): Long =
         if (state.mode == GameMode.CLASSIC) bestScore(state.difficulty) else 0L
 
-    // Ghi nhận ván thắng, trả về true nếu là thời gian nhanh nhất mới
-    fun recordWin(state: GameState): Boolean {
+    // Kết quả ghi nhận ván thắng: ván này có phá kỷ lục thời gian / điểm không
+    data class WinRecord(val newBestTime: Boolean = false, val newBestScore: Boolean = false)
+
+    // Ghi nhận ván thắng (lưu ngay trên máy), trả về kỷ lục nào vừa bị phá
+    fun recordWin(state: GameState): WinRecord {
         // Đề tự nhập không tính vào kỷ lục (tránh tự nhập đề dễ để phá kỷ lục)
-        if (state.mode == GameMode.CUSTOM || state.mode == GameMode.TUTORIAL) return false
+        if (state.mode == GameMode.CUSTOM || state.mode == GameMode.TUTORIAL) return WinRecord()
         val editor = prefs.edit()
         if (state.mode == GameMode.DAILY) {
             val key = "daily_time_${state.dailyDate}"
             val old = prefs.getLong(key, 0L)
             if (old == 0L || state.elapsedSec < old) editor.putLong(key, state.elapsedSec)
             editor.apply()
-            return false
+            return WinRecord()
         }
         val d = state.difficulty
         val oldTime = bestTime(d)
         val newBestTime = oldTime == 0L || state.elapsedSec < oldTime
+        val newBestScore = state.score > bestScore(d)
         if (newBestTime) editor.putLong("best_time_${d.name}", state.elapsedSec)
-        if (state.score > bestScore(d)) editor.putLong("best_score_${d.name}", state.score)
+        if (newBestScore) editor.putLong("best_score_${d.name}", state.score)
         editor.putInt("wins_${d.name}", wins(d) + 1)
-        editor.apply()
-        return newBestTime
+        // commit() thay vì apply(): kỷ lục được ghi xuống máy ngay, không mất nếu app bị tắt ngay sau khi thắng
+        editor.commit()
+        return WinRecord(newBestTime, newBestScore)
     }
 
     // ---------------- Chuỗi ngày & sao ----------------

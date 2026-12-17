@@ -89,6 +89,42 @@ class GridDetectorTest {
     }
 
     @Test
+    fun detectsWhiteOnBlackBoardAndFindsGridAfterInverting() {
+        // Bàn cờ giao diện tối: nền đen, đường kẻ và chữ số trắng
+        val size = 900
+        val light = drawGrid(size, x0 = 40, y0 = 15, step = 92)
+        val dark = IntArray(light.size) { 255 - light[it] }
+        assertTrue(GridDetector.isDarkBackground(dark, size))
+        // Đảo lại như PuzzleScanner làm → dò được lưới như ảnh nền sáng
+        val inverted = IntArray(dark.size) { 255 - dark[it] }
+        val grid = GridDetector.detect(inverted, size)
+        assertTrue(abs(grid.step - 92) < 2)
+        assertTrue("x0=${grid.x0}", abs(grid.x0 - 40) < 4)
+    }
+
+    @Test
+    fun darkGrayBoardWithColoredDigitsIsDark() {
+        // Nền xám đậm (không đen hẳn), chữ số sáng vừa
+        val size = 600
+        val g = IntArray(size * size) { 45 }
+        for (y in 250 until 350) for (x in 280 until 320) g[y * size + x] = 190
+        for (y in 100 until 140) for (x in 100 until 130) g[y * size + x] = 170
+        assertTrue(GridDetector.isDarkBackground(g, size))
+    }
+
+    @Test
+    fun lightBoardIsNotDarkEvenWithDarkSurroundings() {
+        // Ảnh chụp màn hình: bàn cờ sáng ở giữa, nền tối xung quanh → không được đảo màu
+        val size = 900
+        val g = drawGrid(size, x0 = 30, y0 = 30, step = 93, outer = false)
+        for (y in 0 until size) for (x in 0 until size) {
+            if (x < 30 || y < 30 || x >= 30 + 9 * 93 || y >= 30 + 9 * 93) g[y * size + x] = 25
+        }
+        assertTrue(!GridDetector.isDarkBackground(g, size))
+        assertTrue(!GridDetector.isDarkBackground(drawGrid(900, 40, 15, 92), 900))
+    }
+
+    @Test
     fun fallsBackToFullImageWhenNoGrid() {
         val grid = GridDetector.detect(IntArray(300 * 300) { 240 }, 300)
         assertEquals(0f, grid.x0)

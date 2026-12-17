@@ -121,13 +121,15 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         )
     }
 
-    // Đồng hồ chỉ chạy khi đang ở màn chơi, không tạm dừng và app đang mở
+    // Đồng hồ chỉ chạy khi đang ở màn chơi, không tạm dừng, app đang mở
+    // và không có quảng cáo toàn màn hình che bàn cờ (vd. quảng cáo hiện lúc sang ván mới)
     private fun startTimer() {
         viewModelScope.launch {
             while (true) {
                 delay(1000)
                 val s = _uiState.value
-                if (appActive && s.currentScreen == Screen.GAME && s.inProgress && !s.isPaused && !s.isLoading &&
+                if (appActive && !ads.fullScreenShowing.value &&
+                    s.currentScreen == Screen.GAME && s.inProgress && !s.isPaused && !s.isLoading &&
                     !s.isSetup && s.setupResult == null // Chờ người chơi đóng hộp thoại "Đề hợp lệ" mới bắt đầu tính giờ
                 ) {
                     _uiState.value = s.copy(elapsedSec = s.elapsedSec + 1)
@@ -752,7 +754,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         // Hướng dẫn không tính điểm thưởng
         val timeBonus = if (s.isTutorial) 0L else (GameRules.TIME_BONUS_SECONDS - s.elapsedSec).coerceAtLeast(0) *
             GameRules.TIME_BONUS_PER_SECOND * (s.difficulty.ordinal + 1)
-        val noMistakeBonus = if (s.mistakes == 0 && !s.isTutorial) GameRules.NO_MISTAKE_BONUS else 0L
+        val noMistakeBonus = if (s.isTutorial) 0L else GameRules.mistakeBonus(s.mistakes)
         val finished = s.copy(
             score = s.score + timeBonus + noMistakeBonus,
             isWon = true,
@@ -762,9 +764,10 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             timeBonus = timeBonus,
             noMistakeBonus = noMistakeBonus
         )
-        val newBestTime = repo.recordWin(finished)
+        val record = repo.recordWin(finished)
         _uiState.value = finished.copy(
-            newBestTime = newBestTime,
+            newBestTime = record.newBestTime,
+            newBestScore = record.newBestScore,
             bestScore = maxOf(finished.bestScore, finished.score)
         )
 

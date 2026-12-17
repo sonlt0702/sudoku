@@ -13,3 +13,6 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Thông tin ký app, KHÔNG commit
+keystore.properties

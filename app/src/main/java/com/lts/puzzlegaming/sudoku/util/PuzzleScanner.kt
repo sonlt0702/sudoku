@@ -131,12 +131,17 @@ object PuzzleScanner {
     }
 
     private fun prepare(board: Bitmap): Prepared {
-        val img = Bitmap.createScaledBitmap(board, WORK_SIZE, WORK_SIZE, true)
+        var img = Bitmap.createScaledBitmap(board, WORK_SIZE, WORK_SIZE, true)
         val px = IntArray(WORK_SIZE * WORK_SIZE)
         img.getPixels(px, 0, WORK_SIZE, 0, 0, WORK_SIZE, WORK_SIZE)
         val gray = IntArray(px.size) {
             val c = px[it]
             (((c shr 16) and 0xFF) * 299 + ((c shr 8) and 0xFF) * 587 + (c and 0xFF) * 114) / 1000
+        }
+        // Nền tối chữ sáng: đảo thành chữ tối nền sáng, vì mọi bước sau (dò lưới, tìm mực,
+        // ghép ô lên nền trắng cho ML Kit) đều giả định như vậy — nếu không, chữ trắng ghép lên nền trắng sẽ biến mất
+        if (GridDetector.isDarkBackground(gray, WORK_SIZE)) {
+            img = invertWithContrast(px, gray)
         }
         val grid = GridDetector.detect(gray, WORK_SIZE)
 
@@ -158,6 +163,27 @@ object PuzzleScanner {
             has
         }
         return Prepared(img, gray, grid, inked, ink)
+    }
+
+    /**
+     * Đảo màu ảnh xám (sửa tại chỗ [gray]) và kéo giãn tương phản: nền tối thường là xám đậm chứ không đen hẳn,
+     * đảo xong thành xám nhạt → kéo phân vị 2%..98% về 0..255 để nền gần trắng, chữ gần đen.
+     * Trả về ảnh xám tương ứng để ghép cho ML Kit (chữ màu trên nền tối cũng thành chữ đen).
+     */
+    private fun invertWithContrast(px: IntArray, gray: IntArray): Bitmap {
+        for (k in gray.indices) gray[k] = 255 - gray[k]
+        val sorted = gray.copyOf().also { it.sort() }
+        val lo = sorted[(sorted.size * 0.02f).toInt()]
+        val hi = sorted[(sorted.size * 0.98f).toInt()]
+        if (hi - lo >= 32) {
+            val range = (hi - lo).toFloat()
+            for (k in gray.indices) gray[k] = ((gray[k] - lo) * 255f / range).roundToInt().coerceIn(0, 255)
+        }
+        for (k in px.indices) {
+            val v = gray[k]
+            px[k] = (0xFF shl 24) or (v shl 16) or (v shl 8) or v
+        }
+        return Bitmap.createBitmap(px, WORK_SIZE, WORK_SIZE, Bitmap.Config.ARGB_8888)
     }
 
     // Khung bao sát phần mực trong vùng r (bỏ hàng / cột chỉ có vài điểm lẻ), có thêm lề nhỏ

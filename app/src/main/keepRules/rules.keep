@@ -23,3 +23,7 @@
 -keep class com.google.android.gms.internal.mlkit_vision_text_common.** { *; }
 -keep class com.google.android.gms.internal.mlkit_vision_common.** { *; }
 -keep class com.google.android.gms.internal.mlkit_vision_text_bundled_common.** { *; }
+
+# WorkManager tạo InputMerger bằng reflection qua constructor rỗng. Rule gốc chỉ có
+# "-keep class" nên R8 full mode xóa constructor → job nền (ping offline của AdMob) lỗi.
+-keep class * extends androidx.work.InputMerger { <init>(); }

@@ -75,6 +75,7 @@ import androidx.compose.foundation.verticalScroll
 import com.lts.puzzlegaming.sudoku.data.model.Settings
 import com.lts.puzzlegaming.sudoku.data.model.formatTime
 import com.lts.puzzlegaming.sudoku.logic.Tutorial
+import com.lts.puzzlegaming.sudoku.ui.components.AdBanner
 import com.lts.puzzlegaming.sudoku.ui.components.BoardLabelsFrame
 import com.lts.puzzlegaming.sudoku.ui.components.SudokuBoard
 import com.lts.puzzlegaming.sudoku.ui.viewmodel.GameEvent
@@ -194,6 +195,14 @@ fun GameScreen(viewModel: GameViewModel, settings: Settings) {
                 .padding(horizontal = 12.dp, vertical = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            // Banner trên cùng; giữ sẵn chỗ 50dp để bàn cờ không bị nhảy khi quảng cáo tải xong
+            Box(
+                modifier = Modifier.fillMaxWidth().height(50.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                AdBanner()
+            }
+            Spacer(Modifier.height(6.dp))
             TopBar(
                 state, dict,
                 onHome = { viewModel.goToHome() },
@@ -424,6 +433,13 @@ private fun TopBar(state: GameState, dict: Dictionary, onHome: () -> Unit, onPau
                 animatedScore.roundToLong().toString(),
                 color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Black
             )
+            // Kỷ lục điểm của độ khó này (lưu trên máy), để người chơi biết mục tiêu cần vượt
+            if (state.mode == GameMode.CLASSIC && state.bestScore > 0) {
+                Text(
+                    "🏆 ${dict.best} ${state.bestScore}",
+                    color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1
+                )
+            }
             val modeLabel = when (state.mode) {
                 GameMode.DAILY -> "📅 " + dict.diff(state.difficulty)
                 GameMode.CUSTOM -> "✍ " + dict.diff(state.difficulty)
@@ -1114,17 +1130,25 @@ private fun FinishOverlay(
                     counter.value.roundToLong().toString(),
                     color = Color.White, fontSize = 48.sp, fontWeight = FontWeight.Black
                 )
+                if (state.newBestScore) {
+                    Text("🏆 ${dict.newBestScore}", color = Color(0xFFFFD54F), fontSize = 15.sp, fontWeight = FontWeight.Black)
+                }
                 if (state.newBestTime) {
                     Text("🏆 ${dict.newBestTime}", color = Color(0xFFFFD54F), fontSize = 15.sp, fontWeight = FontWeight.Black)
                 }
                 Spacer(Modifier.height(14.dp))
+                if (state.mode == GameMode.CLASSIC) {
+                    StatRow(dict.bestScore, state.bestScore.toString())
+                }
                 StatRow(dict.time, formatTime(state.elapsedSec))
-                if (state.mode == GameMode.CLASSIC && state.bestTime > 0) {
-                    StatRow(dict.bestTime, formatTime(minOf(state.bestTime, state.elapsedSec)))
+                // Lần thắng đầu tiên ở độ khó này cũng hiện "Nhanh nhất" (chính là thời gian ván này)
+                if (state.mode == GameMode.CLASSIC) {
+                    val best = if (state.bestTime > 0) minOf(state.bestTime, state.elapsedSec) else state.elapsedSec
+                    StatRow(dict.bestTime, formatTime(best))
                 }
                 StatRow(dict.mistakes, "${state.mistakes}/${GameRules.MAX_MISTAKES}")
                 if (state.timeBonus > 0) StatRow(dict.timeBonus, "+${state.timeBonus}")
-                if (state.noMistakeBonus > 0) StatRow(dict.noMistakeBonus, "+${state.noMistakeBonus}")
+                if (state.noMistakeBonus > 0) StatRow(dict.mistakeBonus(state.mistakes), "+${state.noMistakeBonus}")
             } else {
                 Text("💔", fontSize = 44.sp)
                 Text(dict.gameOverTitle, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)

@@ -29,7 +29,13 @@ object GameRules {
     const val HINTS_PER_AD = 3            // Gợi ý nhận được sau mỗi video có thưởng
     const val STARS_PER_HINT = 1          // Số sao đổi được 1 gợi ý
     const val UNIT_BONUS = 100L           // Hoàn thành 1 hàng / cột / khối
-    const val NO_MISTAKE_BONUS = 1000L
+    // Thưởng khi thắng theo số lượt sai còn lại: còn đủ 3 lượt (không sai) 6000, còn 2 lượt 3000, còn 1 lượt 1000
+    fun mistakeBonus(mistakes: Int): Long = when (MAX_MISTAKES - mistakes) {
+        3 -> 6000L
+        2 -> 3000L
+        1 -> 1000L
+        else -> 0L
+    }
     const val TIME_BONUS_SECONDS = 1200L  // Thưởng thời gian: (20 phút - thời gian chơi) x hệ số
     const val TIME_BONUS_PER_SECOND = 2L
     const val MAX_UNDO = 50

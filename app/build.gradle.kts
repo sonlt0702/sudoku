@@ -1,7 +1,14 @@
+import java.util.Properties
+
 plugins {
-    id("com.android.application")
-    id("org.jetbrains.kotlin.plugin.compose")
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
 }
+
+// Thông tin ký nằm trong keystore.properties ở thư mục gốc (đã gitignore, không commit)
+val keystoreProps = Properties()
+val keystoreFile: File = rootProject.file("keystore.properties")
+if (keystoreFile.exists()) keystoreFile.inputStream().use { keystoreProps.load(it) }
 
 android {
     namespace = "com.lts.puzzlegaming.sudoku"
@@ -11,12 +18,24 @@ android {
         applicationId = "com.lts.puzzlegaming.sudoku"
         minSdk = 24
         targetSdk = 36
-        versionCode = 8
-        versionName = "1.0.0"
+        versionCode = 11
+        versionName = "1.0.2"
+    }
+
+    signingConfigs {
+        if (keystoreProps.getProperty("storeFile") != null) {
+            create("release") {
+                storeFile = file(keystoreProps.getProperty("storeFile"))
+                storePassword = keystoreProps.getProperty("storePassword")
+                keyAlias = keystoreProps.getProperty("keyAlias")
+                keyPassword = keystoreProps.getProperty("keyPassword")
+            }
+        }
     }
 
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             // Bật R8 để thu gọn & tối ưu APK (rule riêng đặt trong src/main/keepRules)
             isMinifyEnabled = true
             isShrinkResources = true
@@ -33,30 +52,24 @@ android {
 }
 
 dependencies {
-    val composeBom = platform("androidx.compose:compose-bom:2024.10.01")
-    implementation(composeBom)
+    implementation(platform(libs.androidx.compose.bom))
 
-    implementation("androidx.core:core-ktx:1.15.0")
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
-    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
-    implementation("androidx.activity:activity-compose:1.9.3")
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.activity.compose)
 
-    implementation("androidx.compose.ui:ui")
-    implementation("androidx.compose.ui:ui-graphics")
-    implementation("androidx.compose.ui:ui-tooling-preview")
-    implementation("androidx.compose.material3:material3")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
-    implementation("com.google.android.gms:play-services-ads:25.5.0")
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.ui.graphics)
+    implementation(libs.androidx.compose.ui.tooling.preview)
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.play.services.ads)
 
     // Quét đề từ ảnh: camera + nhận diện chữ số ngay trên máy (bản đóng gói sẵn, không cần mạng)
-    // ≥ 1.4.0: thư viện native căn lề 16 KB (Google Play bắt buộc với Android 15+)
-    val cameraX = "1.4.2"
-    implementation("androidx.camera:camera-core:$cameraX")
-    implementation("androidx.camera:camera-camera2:$cameraX")
-    implementation("androidx.camera:camera-lifecycle:$cameraX")
-    implementation("androidx.camera:camera-view:$cameraX")
-    implementation("com.google.mlkit:text-recognition:16.0.1")
-    implementation("androidx.exifinterface:exifinterface:1.3.7") // Xoay ảnh thư viện đúng chiều
+    implementation(libs.bundles.camerax)
+    implementation(libs.mlkit.text.recognition)
+    implementation(libs.androidx.exifinterface) // Xoay ảnh thư viện đúng chiều
 
-    testImplementation("junit:junit:4.13.2")
+    testImplementation(libs.junit)
 }

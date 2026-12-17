@@ -433,7 +433,14 @@ private fun DifficultyCard(d: Difficulty, selected: Boolean, home: HomeInfo, dic
         if (d == Difficulty.MASTER) Text("🔥", fontSize = 22.sp)
         Text(dict.diff(d), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black, maxLines = 1)
         Text(dict.diffShort(d), color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp)
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(6.dp))
+        // Điểm cao nhất của độ khó này (lưu trên máy)
+        val bestScore = home.bestScores[d] ?: 0L
+        Text(
+            "⭐ ${if (bestScore > 0) bestScore.toString() else "--"}",
+            color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1
+        )
+        Spacer(Modifier.height(2.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 if (bestTime > 0) "⏱ ${formatTime(bestTime)}" else "⏱ --:--",

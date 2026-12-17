@@ -32,6 +32,7 @@ data class GameState(
 
     // Kết quả khi thắng
     val newBestTime: Boolean = false,
+    val newBestScore: Boolean = false,
     val timeBonus: Long = 0,
     val noMistakeBonus: Long = 0,
 

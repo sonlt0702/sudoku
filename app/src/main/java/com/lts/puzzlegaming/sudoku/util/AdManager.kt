@@ -84,6 +84,12 @@ class AdManager(private val context: Context) {
     private val _rewardedReady = MutableStateFlow(false)
     val rewardedReady: StateFlow<Boolean> = _rewardedReady.asStateFlow()
 
+    // Đang hiện quảng cáo toàn màn hình (xen kẽ hoặc có thưởng).
+    // Màn quảng cáo của AdMob trong suốt nên activity chỉ bị onPause, không onStop
+    // → phải tự báo để dừng đồng hồ ván chơi.
+    private val _fullScreenShowing = MutableStateFlow(false)
+    val fullScreenShowing: StateFlow<Boolean> = _fullScreenShowing.asStateFlow()
+
     private var gamesSinceLastAd = 0
     private var lastFullScreenAdAt = 0L
 
@@ -152,14 +158,17 @@ class AdManager(private val context: Context) {
         ad.fullScreenContentCallback = object : FullScreenContentCallback() {
             override fun onAdDismissedFullScreenContent() {
                 interstitial = null
+                _fullScreenShowing.value = false
                 loadInterstitial()
             }
 
             override fun onAdFailedToShowFullScreenContent(adError: AdError) {
                 interstitial = null
+                _fullScreenShowing.value = false
                 loadInterstitial()
             }
         }
+        _fullScreenShowing.value = true
         ad.show(activity)
         gamesSinceLastAd = 0
         lastFullScreenAdAt = now
@@ -173,15 +182,18 @@ class AdManager(private val context: Context) {
             override fun onAdDismissedFullScreenContent() {
                 rewarded = null
                 _rewardedReady.value = false
+                _fullScreenShowing.value = false
                 loadRewarded()
             }
 
             override fun onAdFailedToShowFullScreenContent(adError: AdError) {
                 rewarded = null
                 _rewardedReady.value = false
+                _fullScreenShowing.value = false
                 loadRewarded()
             }
         }
+        _fullScreenShowing.value = true
         ad.show(activity) { onReward() }
         // Vừa xem quảng cáo có thưởng thì không chèn thêm quảng cáo toàn màn hình ngay sau đó
         lastFullScreenAdAt = SystemClock.elapsedRealtime()

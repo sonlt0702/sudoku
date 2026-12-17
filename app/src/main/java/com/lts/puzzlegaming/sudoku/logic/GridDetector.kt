@@ -12,6 +12,28 @@ object GridDetector {
 
     class Grid(val x0: Float, val y0: Float, val step: Float, val matchesX: Int, val matchesY: Int)
 
+    /**
+     * Bàn cờ nền tối, chữ / đường kẻ sáng (vd. giao diện tối của app khác)?
+     * Cả bộ dò lưới lẫn ML Kit đều giả định chữ tối trên nền sáng → khi đúng thì phải đảo màu ảnh trước.
+     * Chỉ xét vùng giữa khung (bàn cờ luôn chiếm phần này) để phần nền ngoài bàn cờ không làm sai:
+     * nền (trung vị) tối VÀ phần "mực" lệch về phía sáng nhiều hơn phía tối.
+     */
+    fun isDarkBackground(gray: IntArray, size: Int): Boolean {
+        val from = size * 15 / 100
+        val to = size - from
+        val n = to - from
+        if (n <= 0) return false
+        val values = IntArray(n * n)
+        var k = 0
+        for (y in from until to) for (x in from until to) values[k++] = gray[y * size + x]
+        values.sort()
+        val median = values[values.size / 2]
+        // Phân vị 1% / 99%: chữ số thường chỉ chiếm vài % diện tích bàn cờ
+        val darkTail = values[(values.size * 0.01f).toInt()]
+        val brightTail = values[(values.size * 0.99f).toInt()]
+        return median < 128 && brightTail - median > median - darkTail
+    }
+
     // gray: độ sáng 0..255, row-major, size*size
     fun detect(gray: IntArray, size: Int): Grid {
         // Ngưỡng tối tính theo nền sáng của bàn cờ (phân vị 90%), không theo trung vị:
